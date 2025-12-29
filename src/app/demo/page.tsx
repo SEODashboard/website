@@ -12,7 +12,10 @@ import {
   ArrowDownIcon,
   ArrowRightIcon,
   BoltIcon,
+  PencilSquareIcon,
+  CheckCircleIcon,
 } from '@heroicons/react/24/outline'
+import { useDemoRole } from '@/contexts/DemoRoleContext'
 import {
   AreaChart,
   Area,
@@ -195,15 +198,170 @@ function SectionHeader({ title, action }: { title: string; action?: { label: str
   )
 }
 
+// Writer-specific data
+const WRITER_ARTICLES = [
+  { id: '1', title: '10 Best Project Management Tools for 2025', status: 'LIVE', brand: 'TechNova', createdAt: '2025-01-15' },
+  { id: '2', title: 'Cloud Infrastructure Planning', status: 'LIVE', brand: 'CloudPeak', createdAt: '2025-01-09' },
+  { id: '3', title: 'Enterprise Security Compliance', status: 'SUBMITTED', brand: 'SecureVault', createdAt: '2025-01-20' },
+  { id: '4', title: 'Growth Marketing Strategies', status: 'ACCEPTED', brand: 'GrowthLabs', createdAt: '2025-01-18' },
+  { id: '5', title: 'Data Pipeline Best Practices', status: 'SENT_TO_DEV', brand: 'DataFlow', createdAt: '2025-01-16' },
+]
+
+const WRITER_STATUS_BREAKDOWN = [
+  { status: 'SUBMITTED', count: 3 },
+  { status: 'ACCEPTED', count: 2 },
+  { status: 'SENT_TO_DEV', count: 1 },
+  { status: 'PUBLISHED', count: 8 },
+  { status: 'LIVE', count: 12 },
+  { status: 'REJECTED', count: 1 },
+]
+
+function WriterDashboard() {
+  const pieData = WRITER_STATUS_BREAKDOWN.filter(s => s.count > 0)
+  const totalArticles = WRITER_STATUS_BREAKDOWN.reduce((sum, s) => sum + s.count, 0)
+  const liveArticles = WRITER_STATUS_BREAKDOWN.filter(s => ['LIVE', 'PUBLISHED'].includes(s.status)).reduce((sum, s) => sum + s.count, 0)
+  const pendingArticles = WRITER_STATUS_BREAKDOWN.filter(s => ['SUBMITTED', 'ACCEPTED', 'SENT_TO_DEV'].includes(s.status)).reduce((sum, s) => sum + s.count, 0)
+
+  return (
+    <div className="p-6 lg:p-8 max-w-[1200px] mx-auto">
+      <div className="mb-8">
+        <h1 className="text-2xl lg:text-3xl font-bold text-foreground">
+          Welcome back, Writer
+        </h1>
+        <p className="text-muted-foreground mt-1">
+          Here's your content writing progress.
+        </p>
+      </div>
+
+      {/* Writer Stats */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+        <div className="bg-card rounded-lg border border-border p-4">
+          <div className="flex items-center gap-2 mb-2">
+            <DocumentTextIcon className="w-4 h-4 text-primary" />
+            <span className="text-xs text-muted-foreground">Total Articles</span>
+          </div>
+          <p className="text-2xl font-bold">{totalArticles}</p>
+        </div>
+        <div className="bg-card rounded-lg border border-border p-4">
+          <div className="flex items-center gap-2 mb-2">
+            <CheckCircleIcon className="w-4 h-4 text-emerald-600" />
+            <span className="text-xs text-muted-foreground">Published</span>
+          </div>
+          <p className="text-2xl font-bold text-emerald-600">{liveArticles}</p>
+        </div>
+        <div className="bg-card rounded-lg border border-border p-4">
+          <div className="flex items-center gap-2 mb-2">
+            <ClockIcon className="w-4 h-4 text-amber-600" />
+            <span className="text-xs text-muted-foreground">In Pipeline</span>
+          </div>
+          <p className="text-2xl font-bold text-amber-600">{pendingArticles}</p>
+        </div>
+        <div className="bg-card rounded-lg border border-border p-4">
+          <div className="flex items-center gap-2 mb-2">
+            <PencilSquareIcon className="w-4 h-4 text-blue-600" />
+            <span className="text-xs text-muted-foreground">This Month</span>
+          </div>
+          <p className="text-2xl font-bold text-blue-600">4</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+        {/* Recent Articles */}
+        <div className="bg-card rounded-lg border border-border p-4">
+          <SectionHeader title="My Recent Articles" action={{ label: 'View all', href: '/demo/writer/articles' }} />
+          <div className="space-y-3">
+            {WRITER_ARTICLES.map(article => (
+              <div key={article.id} className="flex items-start gap-3 p-2 hover:bg-muted/30 rounded-lg transition-colors">
+                <div className="w-2 h-2 rounded-full mt-2 flex-shrink-0" style={{ backgroundColor: STATUS_COLORS[article.status] }} />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate">{article.title}</p>
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="text-xs text-muted-foreground">{article.brand}</span>
+                    <span className="text-xs text-muted-foreground">·</span>
+                    <span
+                      className="px-1.5 py-0.5 rounded text-[10px] font-medium"
+                      style={{
+                        backgroundColor: `${STATUS_COLORS[article.status]}20`,
+                        color: STATUS_COLORS[article.status]
+                      }}
+                    >
+                      {STATUS_LABELS[article.status]}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Status Distribution */}
+        <div className="bg-card rounded-lg border border-border p-4">
+          <SectionHeader title="Article Status" />
+          <div className="h-44 flex items-center justify-center">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie data={pieData} cx="50%" cy="50%" innerRadius={40} outerRadius={65} paddingAngle={3} dataKey="count" nameKey="status">
+                  {pieData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={STATUS_COLORS[entry.status] || '#64748b'} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  formatter={(value, name) => [value, STATUS_LABELS[name as string] || name]}
+                  contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="flex flex-wrap gap-2 justify-center">
+            {pieData.map((entry) => (
+              <div key={entry.status} className="flex items-center gap-1 text-[10px]">
+                <div className="w-2 h-2 rounded-full" style={{ backgroundColor: STATUS_COLORS[entry.status] }} />
+                <span className="text-muted-foreground">{STATUS_LABELS[entry.status]}: {entry.count}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Quick Actions */}
+      <div className="bg-card rounded-lg border border-border p-4">
+        <h2 className="text-sm font-semibold mb-4">Quick Actions</h2>
+        <div className="grid grid-cols-2 gap-3">
+          <Link
+            href="/demo/writer/articles"
+            className="flex items-center gap-3 p-3 bg-muted/30 rounded-lg hover:bg-muted/50 transition-colors"
+          >
+            <DocumentTextIcon className="w-5 h-5 text-primary" />
+            <span className="text-sm font-medium">View All Articles</span>
+          </Link>
+          <Link
+            href="/demo/brands"
+            className="flex items-center gap-3 p-3 bg-muted/30 rounded-lg hover:bg-muted/50 transition-colors"
+          >
+            <BuildingOfficeIcon className="w-5 h-5 text-blue-600" />
+            <span className="text-sm font-medium">Browse Brands</span>
+          </Link>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function DemoPage() {
+  const { role, userName } = useDemoRole()
   const pieData = STATUS_BREAKDOWN.filter(s => s.count > 0)
+
+  // Show writer dashboard for writers
+  if (role === 'WRITER') {
+    return <WriterDashboard />
+  }
 
   return (
     <div className="p-6 lg:p-8 max-w-[1600px] mx-auto">
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-2xl lg:text-3xl font-bold text-foreground">
-          Welcome back, Demo
+          Welcome back, {userName.split(' ')[0]}
         </h1>
         <p className="text-muted-foreground mt-1">
           Here's what's happening with your SEO portfolio today.

@@ -155,4 +155,49 @@ export const STATUS_LABELS: Record<string, string> = {
   LIVE: 'Live',
   REJECTED: 'Rejected',
   PENDING: 'Pending',
+  NOT_CONTACTED: 'Not Contacted',
+  CONTACTED: 'Contacted',
+  RESPONDED: 'Responded',
+  NEGOTIATING: 'Negotiating',
+  DEAL_LOCKED: 'Deal Locked',
+  NO_RESPONSE: 'No Response',
+  ACTIVE: 'Active',
+  INACTIVE: 'Inactive',
+  REPORTED: 'Reported',
+  RESOLVED: 'Resolved',
 }
+
+export const DEMO_PROSPECTS = [
+  { id: '1', domain: 'hackernoon.com', dr: 85, email: 'editor@hackernoon.com', status: 'CONTACTED', niche: 'Tech', monthlyTraffic: '2.5M', lastContacted: '2025-01-14' },
+  { id: '2', domain: 'dev.to', dr: 78, email: 'partnerships@dev.to', status: 'RESPONDED', niche: 'Developer', monthlyTraffic: '4.1M', lastContacted: '2025-01-13' },
+  { id: '3', domain: 'medium.com', dr: 94, email: 'publications@medium.com', status: 'NEGOTIATING', niche: 'General', monthlyTraffic: '150M', lastContacted: '2025-01-12' },
+  { id: '4', domain: 'producthunt.com', dr: 88, email: 'collab@producthunt.com', status: 'NOT_CONTACTED', niche: 'Startup', monthlyTraffic: '5.2M', lastContacted: null },
+  { id: '5', domain: 'indiehackers.com', dr: 72, email: 'hello@indiehackers.com', status: 'DEAL_LOCKED', niche: 'Startup', monthlyTraffic: '1.8M', lastContacted: '2025-01-10' },
+  { id: '6', domain: 'smashingmagazine.com', dr: 86, email: 'editorial@smashing.com', status: 'CONTACTED', niche: 'Design', monthlyTraffic: '3.2M', lastContacted: '2025-01-11' },
+  { id: '7', domain: 'css-tricks.com', dr: 81, email: 'team@css-tricks.com', status: 'NO_RESPONSE', niche: 'Frontend', monthlyTraffic: '2.1M', lastContacted: '2025-01-05' },
+  { id: '8', domain: 'sitepoint.com', dr: 79, email: 'editors@sitepoint.com', status: 'RESPONDED', niche: 'Developer', monthlyTraffic: '1.9M', lastContacted: '2025-01-09' },
+]
+
+export const DEMO_IMPOSTERS = [
+  { id: '1', domain: 'technova-app.com', detectedAt: '2025-01-14', status: 'PENDING', similarity: 92, brandId: '1', brand: 'TechNova', type: 'Domain Squatting' },
+  { id: '2', domain: 'cloudpeak-software.io', detectedAt: '2025-01-13', status: 'REPORTED', similarity: 87, brandId: '2', brand: 'CloudPeak', type: 'Phishing' },
+  { id: '3', domain: 'dataflow-analytics.com', detectedAt: '2025-01-10', status: 'RESOLVED', similarity: 95, brandId: '3', brand: 'DataFlow', type: 'Trademark Infringement' },
+  { id: '4', domain: 'secure-vault.net', detectedAt: '2025-01-08', status: 'PENDING', similarity: 89, brandId: '4', brand: 'SecureVault', type: 'Domain Squatting' },
+  { id: '5', domain: 'growth-labs.io', detectedAt: '2025-01-05', status: 'REPORTED', similarity: 84, brandId: '5', brand: 'GrowthLabs', type: 'Competitor Impersonation' },
+]
+
+export const DEMO_AD_TAKEDOWNS = [
+  { id: '1', platform: 'Google Ads', keyword: 'technova software', advertiser: 'fake-technova.com', status: 'PENDING', reportedAt: '2025-01-15', brandId: '1', brand: 'TechNova' },
+  { id: '2', platform: 'Google Ads', keyword: 'cloudpeak cloud', advertiser: 'cloudpeak-deals.com', status: 'REPORTED', reportedAt: '2025-01-14', brandId: '2', brand: 'CloudPeak' },
+  { id: '3', platform: 'Bing Ads', keyword: 'dataflow analytics', advertiser: 'data-flow.io', status: 'RESOLVED', reportedAt: '2025-01-10', brandId: '3', brand: 'DataFlow' },
+  { id: '4', platform: 'Google Ads', keyword: 'securevault password', advertiser: 'secure-vault-app.com', status: 'PENDING', reportedAt: '2025-01-12', brandId: '4', brand: 'SecureVault' },
+  { id: '5', platform: 'Meta Ads', keyword: 'growthlabs marketing', advertiser: 'growth-labs-tool.com', status: 'REPORTED', reportedAt: '2025-01-08', brandId: '5', brand: 'GrowthLabs' },
+]
+
+export const DEMO_EMAILS = [
+  { id: '1', subject: 'Re: Guest Post Collaboration', from: 'editor@hackernoon.com', domain: 'hackernoon.com', status: 'UNREAD', receivedAt: '2025-01-15 10:30' },
+  { id: '2', subject: 'Re: Link Placement Inquiry', from: 'partnerships@dev.to', domain: 'dev.to', status: 'READ', receivedAt: '2025-01-14 15:45' },
+  { id: '3', subject: 'Re: Content Partnership', from: 'content@medium.com', domain: 'medium.com', status: 'REPLIED', receivedAt: '2025-01-13 09:20' },
+  { id: '4', subject: 'Price Quote for Guest Post', from: 'editorial@smashing.com', domain: 'smashingmagazine.com', status: 'UNREAD', receivedAt: '2025-01-15 08:15' },
+  { id: '5', subject: 'Follow-up: Backlink Opportunity', from: 'team@sitepoint.com', domain: 'sitepoint.com', status: 'READ', receivedAt: '2025-01-12 14:00' },
+]

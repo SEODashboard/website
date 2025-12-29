@@ -11,18 +11,29 @@ import {
   XMarkIcon,
   SparklesIcon,
 } from '@heroicons/react/24/outline'
+import { DemoRoleProvider, useDemoRole, DemoRole } from '@/contexts/DemoRoleContext'
+import DemoRoleSwitcher from '@/components/DemoRoleSwitcher'
 
-const navigation = [
+interface NavItem {
+  name: string
+  href: string
+  children?: { name: string; href: string }[]
+  roles?: DemoRole[] // If undefined, visible to all
+}
+
+const navigation: NavItem[] = [
   { name: 'Dashboard', href: '/demo' },
-  { name: 'App Rankings', href: '/demo/app-rankings' },
-  { name: 'Brands', href: '/demo/brands' },
-  { name: 'Keywords', href: '/demo/keywords' },
-  { name: 'Articles', href: '/demo/articles' },
-  { name: 'Backlinks', href: '/demo/backlinks' },
-  { name: 'PageSpeed', href: '/demo/pagespeed' },
+  { name: 'App Rankings', href: '/demo/app-rankings', roles: ['ADMIN', 'SEO'] },
+  { name: 'Brands', href: '/demo/brands', roles: ['ADMIN', 'SEO'] },
+  { name: 'Keywords', href: '/demo/keywords', roles: ['ADMIN', 'SEO'] },
+  { name: 'Articles', href: '/demo/articles', roles: ['ADMIN', 'SEO'] },
+  { name: 'My Articles', href: '/demo/writer/articles', roles: ['WRITER'] },
+  { name: 'Backlinks', href: '/demo/backlinks', roles: ['ADMIN', 'SEO'] },
+  { name: 'PageSpeed', href: '/demo/pagespeed', roles: ['ADMIN', 'SEO'] },
   {
     name: 'Link Directory',
     href: '/demo/backlink-directory',
+    roles: ['ADMIN', 'SEO'],
     children: [
       { name: 'All Domains', href: '/demo/backlink-directory/domains' },
       { name: 'Prospects', href: '/demo/backlink-directory/prospects' },
@@ -32,18 +43,34 @@ const navigation = [
   {
     name: 'Admin',
     href: '/demo/admin',
+    roles: ['ADMIN'],
     children: [
       { name: 'Users', href: '/demo/admin/users' },
+      { name: 'Imposters', href: '/demo/admin/imposters' },
+      { name: 'Ad Takedowns', href: '/demo/admin/ad-takedowns' },
       { name: 'Settings', href: '/demo/settings' },
     ]
   },
 ]
 
+const ROLE_BADGES: Record<DemoRole, { bg: string; text: string }> = {
+  ADMIN: { bg: 'bg-purple-100', text: 'text-purple-700' },
+  SEO: { bg: 'bg-blue-100', text: 'text-blue-700' },
+  WRITER: { bg: 'bg-green-100', text: 'text-green-700' },
+}
+
 function DemoNavbar() {
   const pathname = usePathname()
+  const { role, userName } = useDemoRole()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
   const [showBanner, setShowBanner] = useState(true)
+
+  const filteredNavigation = navigation.filter(item =>
+    !item.roles || item.roles.includes(role)
+  )
+
+  const badge = ROLE_BADGES[role]
 
   return (
     <>
@@ -54,10 +81,7 @@ function DemoNavbar() {
             <div className="flex items-center gap-2">
               <SparklesIcon className="h-4 w-4" />
               <span className="text-sm font-medium">
-                Interactive demo with sample data.{' '}
-                <Link href="/#pricing" className="underline hover:no-underline">
-                  Get full access for $99 →
-                </Link>
+                Interactive demo — Switch roles to explore different views
               </span>
             </div>
             <button onClick={() => setShowBanner(false)} className="p-1 hover:bg-white/10 rounded">
@@ -88,7 +112,7 @@ function DemoNavbar() {
 
             {/* Desktop Navigation */}
             <div className="hidden md:flex md:items-center md:gap-0.5">
-              {navigation.map((item) => {
+              {filteredNavigation.map((item) => {
                 const isActive = pathname === item.href ||
                   (item.href !== '/demo' && pathname.startsWith(item.href))
 
@@ -145,18 +169,20 @@ function DemoNavbar() {
               })}
             </div>
 
-            {/* User Menu */}
-            <div className="hidden md:flex md:items-center md:gap-2">
+            {/* User Menu + Role Switcher */}
+            <div className="hidden md:flex md:items-center md:gap-3">
+              <DemoRoleSwitcher />
+              <div className="h-6 w-px bg-border" />
               <button className="p-2 rounded-md hover:bg-muted transition-colors text-muted-foreground hover:text-foreground">
                 <SunIcon className="h-4 w-4" />
               </button>
               <div className="flex items-center gap-2 p-1 rounded-md hover:bg-muted transition-colors cursor-pointer">
                 <div className="w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-medium">
-                  D
+                  {userName.charAt(0)}
                 </div>
-                <span className="text-sm text-foreground">Demo User</span>
-                <span className="text-xs px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded">
-                  ADMIN
+                <span className="text-sm text-foreground">{userName}</span>
+                <span className={`text-xs px-1.5 py-0.5 ${badge.bg} ${badge.text} rounded`}>
+                  {role}
                 </span>
               </div>
             </div>
@@ -180,8 +206,13 @@ function DemoNavbar() {
         {/* Mobile menu */}
         {mobileMenuOpen && (
           <div className="md:hidden bg-card border-t border-border">
+            {/* Mobile Role Switcher */}
+            <div className="px-4 py-3 border-b border-border">
+              <div className="text-xs text-muted-foreground mb-2">Switch Role:</div>
+              <DemoRoleSwitcher />
+            </div>
             <div className="px-3 py-2 space-y-0.5">
-              {navigation.map((item) => {
+              {filteredNavigation.map((item) => {
                 const isActive = pathname === item.href ||
                   (item.href !== '/demo' && pathname.startsWith(item.href))
 
@@ -236,7 +267,7 @@ function DemoNavbar() {
   )
 }
 
-export default function DemoLayout({ children }: { children: React.ReactNode }) {
+function DemoLayoutInner({ children }: { children: React.ReactNode }) {
   return (
     <>
       <DemoNavbar />
@@ -247,12 +278,20 @@ export default function DemoLayout({ children }: { children: React.ReactNode }) 
       {/* Floating CTA */}
       <div className="fixed bottom-6 right-6 z-50">
         <Link
-          href="/#pricing"
+          href="/"
           className="flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-sm font-medium rounded-full shadow-lg hover:opacity-90 transition-all"
         >
-          Get Full Access — $99
+          Deploy Your Own
         </Link>
       </div>
     </>
+  )
+}
+
+export default function DemoLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <DemoRoleProvider>
+      <DemoLayoutInner>{children}</DemoLayoutInner>
+    </DemoRoleProvider>
   )
 }
